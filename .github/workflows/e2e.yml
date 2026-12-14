@@ -1,0 +1,60 @@
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: unit + end-to-end smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests (product)
+        run: npm run test:unit
+
+      # scripts/*.test.mjs include checks that read the gitignored .grok/
+      # sandbox fixtures; 13 of them fail on a clean checkout. Reported, not
+      # blocking, until those fixtures are either committed or the checks moved.
+      - name: Script tests (full npm test, non-blocking)
+        run: npm test
+        continue-on-error: true
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # No DATABASE_URL and no XAI_API_KEY on purpose: the Floor uses ephemeral
+      # PGLite and the pipeline runs its heuristic engine, so the smoke needs no
+      # secrets and writes nothing persistent.
+      - name: End-to-end smoke
+        run: npx playwright test
+        env:
+          CI: "1"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 14

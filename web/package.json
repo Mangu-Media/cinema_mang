@@ -16,7 +16,10 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/stream/catalog.test.ts src/lib/stream/catalog-query.test.ts src/lib/stream/format.test.ts src/lib/stream/watch-state.test.ts src/lib/stream/recommend.test.ts",
+    "test": "npm run test:scripts && npm run test:unit",
+    "test:scripts": "node --test 'scripts/**/*.test.mjs'",
+    "test:unit": "node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/stream/catalog.test.ts src/lib/stream/catalog-query.test.ts src/lib/stream/format.test.ts src/lib/stream/watch-state.test.ts src/lib/stream/recommend.test.ts",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
@@ -75,6 +78,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.16.5",
     "@types/pg": "^8.11.10",
     "@types/react": "^19.2.0",
